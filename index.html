@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="uz"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNDY0MjgwNTc0NDk3NDUwNjczNCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzA0M2RlMThhY2MxZmQ3NDhfaW5kZXguaHRtbC0yNzkifSwiZXhwIjoxNzk1OTUwNjUxLCJpYXQiOjE3OTU5NDcwNTEsImFsZyI6IlJTMjU2In0.RyQ_gEjReWc16jdXXbtASgoXpSUAF8lvokyEEJDRJ7UwNjW9aYDd3v6GwCKLBpwL36JxFnLBG-_RG2W6s8RX4O9tGeQsEmCt_JT2SyIQod60CtY2HLT5vX1Tzg4NRSWHbUSaVbokEYUnOquc5KYGQEvwM3m8P9JrnJS21F6Ls3DvojvOOYhKN0pkdvHe4IE_IQZTPpiMa9-FKM5LBBdHPfX2pzsRFqYw-nPUxtadevpABUZ4YkC9E-mtaTkafXldUOfOM-1Fn_H-r79aqXCh4BeXXqfsBqqkrKZ7mcwYFkr3mGWQlsNcvNf5Ue_zhuFSkUGMpt9swmj_JbFdjmp4RQ","c_043de18acc1fd748_index.html-279")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMARTIJARA — Aqlli Ijara Boshqaruvi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Yashirin scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes logoPop {
+      0% { opacity: 0; transform: scale(0.82) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes splashBar {
+      0% { width: 0%; }
+      45% { width: 65%; }
+      100% { width: 100%; }
+    }
+    .animate-logo-pop {
+      animation: logoPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-splash-bar {
+      animation: splashBar 1.75s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.-inset-1\.5{inset:-0.375rem}.-inset-4{inset:-1rem}.inset-0{inset:0px}.-right-1\.5{right:-0.375rem}.-top-1\.5{top:-0.375rem}.left-4{left:1rem}.right-3{right:0.75rem}.right-4{right:1rem}.top-16{top:4rem}.top-3{top:0.75rem}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.z-\[70\]{z-index:70}.z-\[80\]{z-index:80}.z-\[999\]{z-index:999}.mx-auto{margin-left:auto;margin-right:auto}.mb-1\.5{margin-bottom:0.375rem}.mb-10{margin-bottom:2.5rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mb-3{margin-bottom:0.75rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1{height:0.25rem}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-24{height:6rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-9{height:2.25rem}.h-full{height:100%}.h-screen{height:100vh}.max-h-\[85vh\]{max-height:85vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-14{width:3.5rem}.w-2{width:0.5rem}.w-24{width:6rem}.w-3\.5{width:0.875rem}.w-32{width:8rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-\[200px\]{max-width:200px}.max-w-\[430px\]{max-width:430px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[1px\]{border-radius:1px}.rounded-\[22px\]{border-radius:22px}.rounded-\[28px\]{border-radius:28px}.rounded-\[36px\]{border-radius:36px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-sm{border-radius:0.125rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-emerald-500\/20{border-color:rgb(16 185 129 / 0.2)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/60{border-color:rgb(51 65 85 / 0.6)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/80{border-color:rgb(255 255 255 / 0.8)}.border-amber-100{--tw-border-opacity:1;border-color:rgb(254 243 199 / var(--tw-border-opacity, 1))}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.bg-\[\#F8FAFC\]{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-400\/35{background-color:rgb(52 211 153 / 0.35)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/70{background-color:rgb(15 23 42 / 0.7)}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/70{background-color:rgb(2 6 23 / 0.7)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/30{background-color:rgb(255 255 255 / 0.3)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-200\/80{background-color:rgb(253 230 138 / 0.8)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-950{--tw-gradient-from:#020617 var(--tw-gradient-from-position);--tw-gradient-to:rgb(2 6 23 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-slate-900{--tw-gradient-to:rgb(15 23 42 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #0f172a var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-emerald-300{--tw-gradient-to:#6ee7b7 var(--tw-gradient-to-position)}.to-emerald-950{--tw-gradient-to:#022c22 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-\[1px\]{padding:1px}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-2{padding-bottom:0.5rem}.pb-24{padding-bottom:6rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-tight{line-height:1.25}.leading-snug{line-height:1.375}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-\[0\.5em\]{letter-spacing:0.5em}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-400\/80{color:rgb(52 211 153 / 0.8)}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.opacity-45{opacity:0.45}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-emerald-500\/20{--tw-shadow-color:rgb(16 185 129 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-950\/60{--tw-shadow-color:rgb(2 44 34 / 0.6);--tw-shadow:var(--tw-shadow-colored)}.blur-2xl{--tw-blur:blur(40px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-md{--tw-blur:blur(12px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.hover\:border-slate-700:hover{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.hover\:border-emerald-400:hover{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500\/25:hover{background-color:rgb(16 185 129 / 0.25)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:text-emerald-300:hover{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.focus\:border-emerald-500:focus{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:bg-emerald-400\/50{background-color:rgb(52 211 153 / 0.5)}.group:active .group-active\:scale-90{--tw-scale-x:.9;--tw-scale-y:.9;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:h-\[850px\]{height:850px}.sm\:items-center{align-items:center}.sm\:rounded-\[38px\]{border-radius:38px}.sm\:border-\[8px\]{border-width:8px}.sm\:border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.sm\:p-4{padding:1rem}}</style></head>
+<body class="bg-slate-950 min-h-screen flex items-center justify-center sm:p-4 text-slate-900 select-none">
+
+  <!-- GitHub uchun tezkor nusxalash tugmasi -->
+  <button type="button" id="copyFullHtmlBtn" onclick="copyFullPageHtml()" class="fixed top-3 right-3 z-[999] px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg transition">
+    📋 Kodni nusxalash
+  </button>
+
+  <!-- Mobil ilova ramkasi -->
+  <div class="w-full max-w-[430px] h-screen sm:h-[850px] bg-[#F8FAFC] sm:rounded-[38px] sm:border-[8px] sm:border-slate-900 shadow-2xl flex flex-col overflow-hidden relative">
+
+    <!-- 1. TELEFON EKRANI (ILOVA LOGOSI) -->
+    <div id="phoneLauncherScreen" class="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white z-[70] flex flex-col justify-between p-6 transition-all duration-300">
+      <div>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-300 mb-8">
+          <span>14:05</span>
+          <div class="flex items-center gap-1.5">
+            <span>5G</span>
+            <span class="inline-block w-5 h-2.5 rounded-sm border border-slate-400 p-[1px]">
+              <span class="block w-3.5 h-full bg-emerald-400 rounded-[1px]"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="text-center mb-10">
+          <p class="text-5xl font-extrabold tracking-tight text-white">14:05</p>
+          <p class="text-xs text-slate-400 mt-1 font-medium">Yakshanba, 29-noyabr</p>
+        </div>
+
+        <div class="grid grid-cols-4 gap-4 px-1">
+          <div class="flex flex-col items-center gap-1.5 opacity-45">
+            <div class="w-14 h-14 rounded-2xl bg-slate-800/90 border border-slate-700/60 flex items-center justify-center">
+              <svg class="w-6 h-6 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+            </div>
+            <span class="text-[10px] text-slate-300 font-medium">Xabarlar</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5 opacity-45">
+            <div class="w-14 h-14 rounded-2xl bg-slate-800/90 border border-slate-700/60 flex items-center justify-center">
+              <svg class="w-6 h-6 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+            </div>
+            <span class="text-[10px] text-slate-300 font-medium">Bank</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5 opacity-45">
+            <div class="w-14 h-14 rounded-2xl bg-slate-800/90 border border-slate-700/60 flex items-center justify-center">
+              <svg class="w-6 h-6 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            </div>
+            <span class="text-[10px] text-slate-300 font-medium">Sozlama</span>
+          </div>
+
+          <!-- SMARTIJARA ilova belgisi -->
+          <button type="button" onclick="launchSmartIjaraApp()" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+            <div class="relative">
+              <div class="absolute -inset-1.5 rounded-[22px] bg-emerald-400/35 blur-md group-hover:bg-emerald-400/50 transition animate-pulse"></div>
+              <div class="relative w-14 h-14 rounded-2xl bg-white shadow-xl shadow-emerald-950/60 flex items-center justify-center p-2 border border-white group-active:scale-90 transition-transform">
+                <svg class="w-full h-full" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M5 17.5L19.5 6.5L26 11.4" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M19.5 6.5L35 17.5" stroke="#10B981" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M29.5 8.5V13.2" stroke="#10B981" stroke-width="3.4" stroke-linecap="round"></path>
+                  <path d="M22.2 19.2C22.2 17.1 20.1 15.8 17.3 15.8C14.3 15.8 12.2 17.3 12.2 19.4C12.2 21.5 14 22.4 17.4 23.1C20.8 23.8 22.8 24.9 22.8 27.4C22.8 29.8 20.4 31.6 17.1 31.6C14 31.6 11.8 30.2 11.4 28.2" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round"></path>
+                  <path d="M29.2 18.2V31.2" stroke="#10B981" stroke-width="4" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-[9px] font-extrabold flex items-center justify-center shadow">1</span>
+            </div>
+            <span class="text-[10px] font-extrabold text-white tracking-tight">SMARTIJARA</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center space-y-3 pb-2">
+        <div class="inline-flex items-center gap-2 bg-slate-900/80 border border-emerald-500/30 px-4 py-2.5 rounded-2xl">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <p class="text-xs text-slate-200 font-medium">Ilovani ochish uchun <strong class="text-emerald-400">SMARTIJARA</strong> logosini bosing</p>
+        </div>
+        <div class="w-32 h-1 bg-white/30 rounded-full mx-auto"></div>
+      </div>
+    </div>
+
+    <!-- 2. SPLASH EKRANI -->
+    <div id="splashScreen" class="hidden absolute inset-0 bg-gradient-to-b from-slate-950 via-slate-900 to-emerald-950 text-white z-[60] flex flex-col items-center justify-between py-12 px-6 transition-opacity duration-500">
+      <div class="w-full flex justify-center pt-2">
+        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400/80 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
+          Smart PropTech • UZ
+        </span>
+      </div>
+
+      <div class="flex flex-col items-center text-center animate-logo-pop">
+        <div class="relative mb-5">
+          <div class="absolute -inset-4 rounded-[36px] bg-emerald-500/20 blur-2xl"></div>
+          <div class="relative w-24 h-24 rounded-[28px] bg-white shadow-2xl shadow-emerald-950/60 flex items-center justify-center p-3.5 border border-white/80">
+            <svg class="w-full h-full" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 17.5L19.5 6.5L26 11.4" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M19.5 6.5L35 17.5" stroke="#10B981" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M29.5 8.5V13.2" stroke="#10B981" stroke-width="3.4" stroke-linecap="round"></path>
+              <path d="M22.2 19.2C22.2 17.1 20.1 15.8 17.3 15.8C14.3 15.8 12.2 17.3 12.2 19.4C12.2 21.5 14 22.4 17.4 23.1C20.8 23.8 22.8 24.9 22.8 27.4C22.8 29.8 20.4 31.6 17.1 31.6C14 31.6 11.8 30.2 11.4 28.2" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round"></path>
+              <path d="M29.2 18.2V31.2" stroke="#10B981" stroke-width="4" stroke-linecap="round"></path>
+            </svg>
+          </div>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-white">SMART<span class="text-emerald-400">IJARA</span></h1>
+        <p class="text-xs text-slate-300 mt-1.5 tracking-wide">Aqlli ijara boshqaruvi</p>
+      </div>
+
+      <div class="w-full max-w-[200px] flex flex-col items-center gap-3 pb-2">
+        <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
+          <div id="splashProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-emerald-300 rounded-full"></div>
+        </div>
+        <p class="text-[10px] text-slate-400 font-medium">Yuklanmoqda...</p>
+      </div>
+    </div>
+
+    <!-- 3. KIRISH / RO‘YXATDAN O‘TISH EKRANI -->
+    <div id="authScreen" class="absolute inset-0 bg-slate-950 text-white z-50 flex flex-col justify-between p-5 overflow-y-auto no-scrollbar">
+      <div>
+        <div class="flex items-center justify-between mb-6 pt-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center p-1.5 shadow-lg">
+              <svg class="w-full h-full" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 17.5L19.5 6.5L26 11.4" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M19.5 6.5L35 17.5" stroke="#10B981" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M29.5 8.5V13.2" stroke="#10B981" stroke-width="3.4" stroke-linecap="round"></path>
+                <path d="M22.2 19.2C22.2 17.1 20.1 15.8 17.3 15.8C14.3 15.8 12.2 17.3 12.2 19.4C12.2 21.5 14 22.4 17.4 23.1C20.8 23.8 22.8 24.9 22.8 27.4C22.8 29.8 20.4 31.6 17.1 31.6C14 31.6 11.8 30.2 11.4 28.2" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round"></path>
+                <path d="M29.2 18.2V31.2" stroke="#10B981" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-lg font-extrabold tracking-tight leading-none">SMART<span class="text-emerald-400">IJARA</span></h1>
+              <p class="text-[10px] text-slate-400 mt-0.5">Aqlli ijara boshqaruvi</p>
+            </div>
+          </div>
+          <span id="authStepBadge" class="text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full">1 / 2-qadam</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-2xl border border-slate-800 mb-6">
+          <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">
+            Ro‘yxatdan o‘tish
+          </button>
+          <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">
+            Tizimga kirish
+          </button>
+        </div>
+
+        <!-- 2 bosqichli ro‘yxatdan o‘tish -->
+        <div id="registerFlowContainer">
+          <div class="grid grid-cols-2 gap-2 mb-5">
+            <div id="progStep1" class="h-1.5 rounded-full bg-emerald-500 transition-all"></div>
+            <div id="progStep2" class="h-1.5 rounded-full bg-slate-800 transition-all"></div>
+          </div>
+
+          <div id="authStep1" class="space-y-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-white">Hisob yaratish</h2>
+              <p class="text-xs text-slate-400 mt-1">1-qadam: Ilovada qaysi maqomda ro‘yxatdan o‘tasiz?</p>
+            </div>
+
+            <div class="space-y-3">
+              <button type="button" id="roleCardLandlord" onclick="selectAuthRole('landlord')" class="w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 transition flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                </div>
+                <div class="flex-1">
+                  <p class="text-sm font-bold text-white">Uy egasi (Mulkdor)</p>
+                  <p class="text-[11px] text-slate-300 mt-0.5">Avval hisob oching, keyin xonadon va ulushlarni kiriting</p>
+                </div>
+                <span class="text-emerald-400 font-bold">→</span>
+              </button>
+
+              <button type="button" id="roleCardTenant" onclick="selectAuthRole('tenant')" class="w-full text-left p-4 rounded-2xl border border-slate-800 bg-slate-900/70 hover:border-slate-700 transition flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                </div>
+                <div class="flex-1">
+                  <p class="text-sm font-bold text-white">Ijarachi</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Avval hisob oching, keyin taklif kodi bilan ulaning</p>
+                </div>
+                <span class="text-slate-500 font-bold">→</span>
+              </button>
+            </div>
+
+            <button type="button" onclick="goToAuthStep(2)" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition mt-2">
+              Davom etish (2-qadam) →
+            </button>
+          </div>
+
+          <div id="authStep2" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-extrabold text-white">Shaxsiy ma’lumotlar</h2>
+                <p class="text-xs text-slate-400 mt-1">2-qadam: Ism va telefon raqamingizni tasdiqlang</p>
+              </div>
+              <button type="button" onclick="goToAuthStep(1)" class="text-xs font-bold text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+                ← Orqaga
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Ism va familiyangiz</label>
+                <input id="regNameInput" type="text" placeholder="Masalan: Sanjar Karimov" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Telefon raqam</label>
+                <div class="flex gap-2">
+                  <input id="regPhoneInput" type="tel" value="+998 90 123-45-67" class="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                  <button type="button" onclick="sendMockSmsCode()" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-400 shrink-0 transition">
+                    SMS olish
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">SMS tasdiqlash kodi</label>
+                <input id="regSmsInput" type="text" maxlength="4" value="4829" placeholder="4 xonali kod" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-base tracking-[0.5em] font-extrabold text-emerald-400 focus:outline-none focus:border-emerald-500">
+                <p id="smsHintText" class="text-[10px] text-slate-400 mt-1">Demo kod avtomatik kiritilgan: <strong class="text-emerald-400">4829</strong></p>
+              </div>
+            </div>
+
+            <button type="button" onclick="completeRegistration()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">
+              Hisobni tasdiqlash va kirish ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- Kirish bo‘limi -->
+        <div id="loginFlowContainer" class="hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Tizimga kirish</h2>
+            <p class="text-xs text-slate-400 mt-1">Avval ro‘yxatdan o‘tgan raqamingiz bilan tayyor xonadonga kiring</p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Telefon raqam</label>
+              <input id="loginPhoneInput" type="tel" value="+998 90 123-45-67" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tezkor demo kirish (tayyor xonadon bilan)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="quickDemoLogin('landlord')" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/25 transition">
+                  Uy egasi (Sanjar)
+                </button>
+                <button type="button" onclick="quickDemoLogin('tenant')" class="py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-700 transition">
+                  Ijarachi (Jasur)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="quickDemoLogin('landlord')" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">
+            Kirish →
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-slate-800/80 text-center space-y-2">
+        <button type="button" onclick="showPhoneLauncher()" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition">
+          ← Telefon ekraniga qaytish (Ilova logosini ko‘rish)
+        </button>
+        <p class="text-[10px] text-slate-500">OneID • E-Ijara • ASKUE/ASKUG sinxronizatsiyaga tayyor</p>
+      </div>
+    </div>
+
+    <!-- 4. YUQORI SARLAVHA -->
+    <header class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between shrink-0 z-20 border-b border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center p-1.5 shadow">
+          <svg class="w-full h-full" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 17.5L19.5 6.5L26 11.4" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M19.5 6.5L35 17.5" stroke="#10B981" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M29.5 8.5V13.2" stroke="#10B981" stroke-width="3.4" stroke-linecap="round"></path>
+            <path d="M22.2 19.2C22.2 17.1 20.1 15.8 17.3 15.8C14.3 15.8 12.2 17.3 12.2 19.4C12.2 21.5 14 22.4 17.4 23.1C20.8 23.8 22.8 24.9 22.8 27.4C22.8 29.8 20.4 31.6 17.1 31.6C14 31.6 11.8 30.2 11.4 28.2" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round"></path>
+            <path d="M29.2 18.2V31.2" stroke="#10B981" stroke-width="4" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-extrabold tracking-tight">SMART<span class="text-emerald-400">IJARA</span></span>
+            <span id="headerRoleBadge" class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Mulkdor</span>
+          </div>
+          <p id="headerUserName" class="text-[11px] text-slate-300 font-medium leading-tight">Sanjar Karimov</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="logoutUser()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 transition">
+        Chiqish
+      </button>
+    </header>
+
+    <!-- 5. ASOSIY KONTENT -->
+    <main id="appContent" class="flex-1 overflow-y-auto no-scrollbar p-4 pb-24 space-y-4 bg-[#F8FAFC]">
+        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                Ulushli ijara (3 kishi)
+              </span>
+              <h2 class="text-sm font-bold text-white mt-2 leading-snug">Toshkent, Chilonzor 9-kvartal, 14-uy, 32-xonadon</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">3 xonali • 74 m² • Shartnoma faol</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 flex items-end justify-between">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                Oylik umumiy ijara
+              </p>
+              <p class="text-2xl font-extrabold text-white mt-0.5">
+                4 500 000 so‘m
+              </p>
+            </div>
+            <span class="text-[11px] font-bold text-emerald-400 bg-emerald-500/15 px-2.5 py-1 rounded-xl">
+              Har oyning 5-gacha
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="setActiveTab('docs')" class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3 hover:border-emerald-400 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">Hujjatlar</p>
+              <p class="text-[10px] text-slate-500">Shartnoma va aktlar</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="setActiveTab('payments')" class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3 hover:border-emerald-400 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">Audit Tarix</p>
+              <p class="text-[10px] text-slate-500">Shaxsiy bo‘limlar</p>
+            </div>
+          </button>
+        </div>
+
+        
+          
+            <div class="bg-amber-50 border border-amber-200 rounded-3xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-extrabold text-amber-900">Tasdiqlash kutilmoqda (1)</p>
+                <span class="text-[10px] font-bold bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-full">Yangi chek</span>
+              </div>
+              
+                <div class="bg-white rounded-2xl p-3 border border-amber-100 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-900">Sardor Aliyev</p>
+                      <p class="text-[10px] text-slate-500">Click / O‘tkazma • 28.11.2026 • 18:45</p>
+                    </div>
+                    <p class="text-sm font-extrabold text-emerald-700">1 350 000 so‘m</p>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="approvePayment('pay-2')" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition">
+                      ✓ Tasdiqlash
+                    </button>
+                    <button type="button" onclick="rejectPayment('pay-2')" class="py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-rose-50 hover:text-rose-600 transition">
+                      Rad etish
+                    </button>
+                  </div>
+                </div>
+              
+            </div>
+          
+
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-slate-900">Ijarachilar holati (Joriy oy)</h3>
+              <button type="button" onclick="copyToClipboard('IJR-8492')" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                Kod: IJR-8492
+              </button>
+            </div>
+            <div class="space-y-2">
+              
+                  <div onclick="openTenantPaymentFolder('t1')" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center justify-between cursor-pointer transition">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 font-extrabold text-xs flex items-center justify-center">JK</div>
+                      <div>
+                        <p class="text-xs font-bold text-slate-900">Jasur Karimov</p>
+                        <p class="text-[10px] text-slate-500">Ulush: 40% • 1 800 000 so‘m</p>
+                      </div>
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">
+                      To‘landi
+                    </span>
+                  </div>
+                
+                  <div onclick="openTenantPaymentFolder('t2')" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center justify-between cursor-pointer transition">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 font-extrabold text-xs flex items-center justify-center">SA</div>
+                      <div>
+                        <p class="text-xs font-bold text-slate-900">Sardor Aliyev</p>
+                        <p class="text-[10px] text-slate-500">Ulush: 30% • 1 350 000 so‘m</p>
+                      </div>
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">
+                      Kutilmoqda
+                    </span>
+                  </div>
+                
+                  <div onclick="openTenantPaymentFolder('t3')" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center justify-between cursor-pointer transition">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 font-extrabold text-xs flex items-center justify-center">BT</div>
+                      <div>
+                        <p class="text-xs font-bold text-slate-900">Bekzod Tursunov</p>
+                        <p class="text-[10px] text-slate-500">Ulush: 30% • 1 350 000 so‘m</p>
+                      </div>
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">
+                      To‘lanmagan
+                    </span>
+                  </div>
+                
+            </div>
+          </div>
+        
+      </main>
+
+    <!-- 6. PASTKI NAVIGATSIYA MENYUSI -->
+    <nav id="bottomNav" class="bg-white border-t border-slate-200 px-2 py-2 grid grid-cols-5 gap-1 shrink-0 z-20">
+      <button type="button" onclick="setActiveTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-emerald-600 bg-emerald-50 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+        <span class="text-[10px] font-bold mt-0.5">Asosiy</span>
+      </button>
+      <button type="button" onclick="setActiveTab('docs')" data-tab="docs" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        <span class="text-[10px] font-bold mt-0.5">Hujjatlar</span>
+      </button>
+      <button type="button" onclick="setActiveTab('payments')" data-tab="payments" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+        <span class="text-[10px] font-bold mt-0.5">To‘lovlar</span>
+      </button>
+      <button type="button" onclick="setActiveTab('utilities')" data-tab="utilities" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        <span class="text-[10px] font-bold mt-0.5">Kommunal</span>
+      </button>
+      <button type="button" onclick="setActiveTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+        <span class="text-[10px] font-bold mt-0.5">Profil</span>
+      </button>
+    </nav>
+
+    <!-- 7. MODAL OYNA -->
+    <div id="modalOverlay" class="hidden absolute inset-0 bg-slate-950/70 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
+      <div id="modalBox" class="w-full bg-white rounded-3xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto no-scrollbar"></div>
+    </div>
+
+    <!-- 8. XABARNOMA (TOAST) -->
+    <div id="toastBox" class="hidden absolute top-16 left-4 right-4 z-[80] bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-emerald-500/40 flex items-center gap-2.5 text-xs font-semibold">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastMessage">Muvaffaqiyatli bajarildi</span>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // SMARTIJARA — HOLAT VA BOSHlang‘ICH MA’LUMOTLAR
+    // =========================================================================
+    const STORAGE_KEY = 'smartijara_mvp_v3';
+
+    const DEFAULT_TENANTS = [
+      { id: 't1', name: 'Jasur Karimov', short: 'Jasur', initials: 'JK', sharePct: 40, paidThisMonth: true, pendingAmount: 0 },
+      { id: 't2', name: 'Sardor Aliyev', short: 'Sardor', initials: 'SA', sharePct: 30, paidThisMonth: false, pendingAmount: 1350000 },
+      { id: 't3', name: 'Bekzod Tursunov', short: 'Bekzod', initials: 'BT', sharePct: 30, paidThisMonth: false, pendingAmount: 0 }
+    ];
+
+    const DEFAULT_PAYMENTS = [
+      {
+        id: 'pay-1',
+        tenantId: 't1',
+        tenantName: 'Jasur Karimov',
+        amount: 1800000,
+        method: 'Payme / Karta',
+        date: '25.11.2026 • 11:20',
+        status: 'approved',
+        receiptCode: 'CHK-90412'
+      },
+      {
+        id: 'pay-2',
+        tenantId: 't2',
+        tenantName: 'Sardor Aliyev',
+        amount: 1350000,
+        method: 'Click / O‘tkazma',
+        date: '28.11.2026 • 18:45',
+        status: 'pending',
+        receiptCode: 'CHK-90588'
+      }
+    ];
+
+    const DEFAULT_UTILITIES = [
+      { id: 'elec', name: 'Elektr energiyasi', provider: 'Hududiy elektr tarmoqlari (ASKUE)', unit: 'kVt·soat', startVal: 14210, currentVal: 14560, tariff: 450, account: '010482810', balance: 64500 },
+      { id: 'gas', name: 'Tabiiy gaz', provider: 'Hududgazta’minot (ASKUG)', unit: 'm³', startVal: 4764, currentVal: 4910, tariff: 650, account: '044190834', balance: 56200 },
+      { id: 'water', name: 'Sovuq suv', provider: 'Toshkent shahar suv ta’minoti', unit: 'm³', startVal: 812, currentVal: 829, tariff: 2400, account: '029184711', balance: 32000 }
+    ];
+
+    const DEFAULT_DOCUMENTS = [
+      { id: 'doc-1', title: 'Asosiy ijara shartnomasi № IJ-2026-084', type: 'E-Ijara • Rasmiy', landlordSigned: true, tenantSigned: true, date: '01.10.2026', desc: '12 oylik turar-joy ijarasi, oylik to‘lov muddati (har oyning 5-sanasigacha) va tomonlarning majburiyatlari.' },
+      { id: 'doc-2', title: 'Mol-mulkni topshirish-qabul qilish akti', type: 'Inventarizatsiya', landlordSigned: true, tenantSigned: false, date: '01.10.2026', desc: 'Konditsioner (Artel 12), kir yuvish mashinasi (LG), muzlatkich, divan va oshxona jihozlarining holati qayd etilgan.' },
+      { id: 'doc-3', title: 'Boshlang‘ich hisoblagich ko‘rsatkichlari akti', type: 'Kommunal dalolatnoma', landlordSigned: true, tenantSigned: true, date: '01.10.2026', desc: 'Ko‘chib kirish kunidagi Elektr (14 210), Gaz (4 764) va Suv (812) ko‘rsatkichlari foto-dalil bilan tasdiqlangan.' },
+      { id: 'doc-4', title: 'Kafolat depoziti (Zalog) kelishuvi', type: 'Moliyaviy kafolat', landlordSigned: true, tenantSigned: false, date: '01.10.2026', desc: '2 000 000 so‘m depozit saqlash tartibi va uy sog‘-salomat topshirilganda 3 ish kunida qaytarish kafolati.' }
+    ];
+
+    const DEFAULT_ISSUES = [
+      { id: 'iss-1', title: 'Bolalar xonasi deraza tutqichi bo‘shab qolgan', date: '22.11.2026 • 10:15', status: 'Ko‘rib chiqilmoqda' }
+    ];
+
+    function createDefaultState() {
+      return {
+        isAuthenticated: false,
+        role: 'landlord',
+        userName: 'Sanjar Karimov',
+        userPhone: '+998 90 123-45-67',
+        hasApartment: true,
+        activeTab: 'home',
+        selectedPaymentTenantId: 't1',
+        poaEnabled: false,
+        apartment: {
+          address: 'Toshkent, Chilonzor 9-kvartal, 14-uy, 32-xonadon',
+          rooms: '3 xonali',
+          area: 74,
+          monthlyRent: 4500000,
+          mode: 'split',
+          inviteCode: 'IJR-8492'
+        },
+        tenants: JSON.parse(JSON.stringify(DEFAULT_TENANTS)),
+        payments: JSON.parse(JSON.stringify(DEFAULT_PAYMENTS)),
+        utilities: JSON.parse(JSON.stringify(DEFAULT_UTILITIES)),
+        documents: JSON.parse(JSON.stringify(DEFAULT_DOCUMENTS)),
+        issues: JSON.parse(JSON.stringify(DEFAULT_ISSUES))
+      };
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(createDefaultState(), parsed);
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadSavedState();
+    let authDraftRole = 'landlord';
+    let builderRooms = '3 xonali';
+    let builderMode = 'split';
+    let builderCount = 3;
+    let builderShares = [
+      { name: 'Jasur', pct: 40 },
+      { name: 'Sardor', pct: 30 },
+      { name: 'Bekzod', pct: 30 }
+    ];
+
+    const SAMPLE_NAMES = ['Jasur', 'Sardor', 'Bekzod', 'Doston', 'Azizbek', 'Sherzod'];
+
+    // =========================================================================
+    // YORDAMCHI FUNKSIYALAR
+    // =========================================================================
+    function formatUZS(num) {
+      return Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const txt = document.getElementById('toastMessage');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function copyToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Nusxalandi: ' + text);
+      } catch (e) {
+        showToast('Kod: ' + text);
+      }
+    }
+
+    function getPrimaryTenant() {
+      return state.tenants[0] || DEFAULT_TENANTS[0];
+    }
+
+    function syncHeaderControls() {
+      const roleBadge = document.getElementById('headerRoleBadge');
+      const nameEl = document.getElementById('headerUserName');
+      if (roleBadge) {
+        roleBadge.textContent = state.role === 'landlord' ? 'Mulkdor' : 'Ijarachi';
+      }
+      if (nameEl) {
+        nameEl.textContent = state.userName || (state.role === 'landlord' ? 'Sanjar Karimov' : 'Jasur Karimov');
+      }
+    }
+
+    // =========================================================================
+    // TELEFON EKRANI VA SPLASH
+    // =========================================================================
+    function launchSmartIjaraApp() {
+      const launcher = document.getElementById('phoneLauncherScreen');
+      const splash = document.getElementById('splashScreen');
+      const bar = document.getElementById('splashProgressBar');
+
+      if (launcher) {
+        launcher.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+        setTimeout(() => launcher.classList.add('hidden'), 280);
+      }
+
+      if (splash) {
+        splash.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        if (bar) {
+          bar.classList.remove('animate-splash-bar');
+          void bar.offsetWidth;
+          bar.classList.add('animate-splash-bar');
+        }
+        setTimeout(() => {
+          splash.classList.add('opacity-0', 'pointer-events-none');
+          setTimeout(() => splash.classList.add('hidden'), 500);
+        }, 1850);
+      }
+    }
+
+    function showPhoneLauncher() {
+      const launcher = document.getElementById('phoneLauncherScreen');
+      if (launcher) {
+        launcher.classList.remove('hidden', 'opacity-0', 'scale-105', 'pointer-events-none');
+      }
+    }
+
+    // =========================================================================
+    // AUTENTIFIKATSIYA
+    // =========================================================================
+    function openAuthScreen() {
+      const el = document.getElementById('authScreen');
+      if (el) el.classList.remove('hidden');
+      switchAuthTab('register');
+      goToAuthStep(1);
+    }
+
+    function closeAuthScreen() {
+      const el = document.getElementById('authScreen');
+      if (el) el.classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const regBtn = document.getElementById('tabRegisterBtn');
+      const logBtn = document.getElementById('tabLoginBtn');
+      const regFlow = document.getElementById('registerFlowContainer');
+      const logFlow = document.getElementById('loginFlowContainer');
+      const badge = document.getElementById('authStepBadge');
+
+      if (tab === 'register') {
+        regBtn.className = 'py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition';
+        logBtn.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+        regFlow.classList.remove('hidden');
+        logFlow.classList.add('hidden');
+        if (badge) badge.classList.remove('hidden');
+      } else {
+        logBtn.className = 'py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition';
+        regBtn.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+        regFlow.classList.add('hidden');
+        logFlow.classList.remove('hidden');
+        if (badge) badge.classList.add('hidden');
+      }
+    }
+
+    function selectAuthRole(role) {
+      authDraftRole = role;
+      const lCard = document.getElementById('roleCardLandlord');
+      const tCard = document.getElementById('roleCardTenant');
+      if (role === 'landlord') {
+        lCard.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 transition flex items-center gap-3.5';
+        tCard.className = 'w-full text-left p-4 rounded-2xl border border-slate-800 bg-slate-900/70 hover:border-slate-700 transition flex items-center gap-3.5';
+      } else {
+        tCard.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 transition flex items-center gap-3.5';
+        lCard.className = 'w-full text-left p-4 rounded-2xl border border-slate-800 bg-slate-900/70 hover:border-slate-700 transition flex items-center gap-3.5';
+      }
+    }
+
+    function goToAuthStep(step) {
+      const s1 = document.getElementById('authStep1');
+      const s2 = document.getElementById('authStep2');
+      const p2 = document.getElementById('progStep2');
+      const badge = document.getElementById('authStepBadge');
+
+      if (step === 1) {
+        s1.classList.remove('hidden');
+        s2.classList.add('hidden');
+        p2.className = 'h-1.5 rounded-full bg-slate-800 transition-all';
+        badge.textContent = '1 / 2-qadam';
+      } else {
+        s1.classList.add('hidden');
+        s2.classList.remove('hidden');
+        p2.className = 'h-1.5 rounded-full bg-emerald-500 transition-all';
+        badge.textContent = '2 / 2-qadam';
+        const nameInput = document.getElementById('regNameInput');
+        if (nameInput && !nameInput.value.trim()) {
+          nameInput.placeholder = authDraftRole === 'landlord' ? 'Masalan: Sanjar Karimov' : 'Masalan: Jasur Karimov';
+        }
+      }
+    }
+
+    function sendMockSmsCode() {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const input = document.getElementById('regSmsInput');
+      const hint = document.getElementById('smsHintText');
+      if (input) input.value = code;
+      if (hint) hint.innerHTML = `SMS yuborildi! Tasdiqlash kodi: <strong class="text-emerald-400">${code}</strong>`;
+      showToast('SMS kod yuborildi: ' + code);
+    }
+
+    function completeRegistration() {
+      const nameVal = (document.getElementById('regNameInput').value || '').trim();
+      const phoneVal = (document.getElementById('regPhoneInput').value || '+998 90 123-45-67').trim();
+      const smsVal = (document.getElementById('regSmsInput').value || '').trim();
+
+      if (smsVal.length < 4) {
+        showToast('4 xonali SMS kodni kiriting');
+        return;
+      }
+
+      state.isAuthenticated = true;
+      state.role = authDraftRole;
+      state.userName = nameVal || (authDraftRole === 'landlord' ? 'Sanjar Karimov' : 'Jasur Karimov');
+      state.userPhone = phoneVal;
+      state.hasApartment = false;
+      state.activeTab = 'home';
+
+      saveState();
+      syncHeaderControls();
+      closeAuthScreen();
+      renderApp();
+      showToast('Hisobingiz muvaffaqiyatli yaratildi!');
+    }
+
+    function quickDemoLogin(role) {
+      state.isAuthenticated = true;
+      state.role = role;
+      state.userName = role === 'landlord' ? 'Sanjar Karimov' : 'Jasur Karimov';
+      state.hasApartment = true;
+      state.activeTab = 'home';
+      saveState();
+      syncHeaderControls();
+      closeAuthScreen();
+      renderApp();
+      showToast(role === 'landlord' ? 'Uy egasi sifatida kirdingiz' : 'Ijarachi sifatida kirdingiz');
+    }
+
+    function logoutUser() {
+      state.isAuthenticated = false;
+      saveState();
+      openAuthScreen();
+      showToast('Tizimdan chiqdingiz');
+    }
+
+    // =========================================================================
+    // NAVIGATSIYA VA RENDER
+    // =========================================================================
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      renderApp();
+    }
+
+    function renderApp() {
+      syncHeaderControls();
+
+      const bottomNav = document.getElementById('bottomNav');
+      if (!state.hasApartment) {
+        bottomNav.classList.add('opacity-40', 'pointer-events-none');
+      } else {
+        bottomNav.classList.remove('opacity-40', 'pointer-events-none');
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-tab') === state.activeTab;
+        btn.className = isCurrent
+          ? 'nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-emerald-600 bg-emerald-50 transition'
+          : 'nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-600 transition';
+      });
+
+      const container = document.getElementById('appContent');
+      if (!container) return;
+
+      if (!state.hasApartment) {
+        container.innerHTML = state.role === 'landlord'
+          ? renderLandlordSetupScreen()
+          : renderTenantJoinScreen();
+        return;
+      }
+
+      if (state.activeTab === 'home') container.innerHTML = renderHomeScreen();
+      else if (state.activeTab === 'docs') container.innerHTML = renderDocsScreen();
+      else if (state.activeTab === 'payments') container.innerHTML = renderPaymentsScreen();
+      else if (state.activeTab === 'utilities') container.innerHTML = renderUtilitiesScreen();
+      else if (state.activeTab === 'profile') container.innerHTML = renderProfileScreen();
+    }
+
+    // =========================================================================
+    // XONADON QO‘SHISH VA ULANISH
+    // =========================================================================
+    function setBuilderRooms(val) {
+      builderRooms = val;
+      renderApp();
+    }
+
+    function setBuilderMode(mode) {
+      builderMode = mode;
+      renderApp();
+    }
+
+    function setBuilderCount(count) {
+      builderCount = count;
+      const base = Math.floor(100 / count);
+      const rem = 100 - base * count;
+      builderShares = [];
+      for (let i = 0; i < count; i++) {
+        builderShares.push({
+          name: SAMPLE_NAMES[i] || `Ijarachi ${i + 1}`,
+          pct: i === 0 ? base + rem : base
+        });
+      }
+      renderApp();
+    }
+
+    function updateBuilderShare(idx, field, value) {
+      if (!builderShares[idx]) return;
+      if (field === 'pct') {
+        builderShares[idx].pct = Math.max(1, Math.min(100, parseInt(value || 0, 10)));
+        const total = builderShares.reduce((s, item) => s + item.pct, 0);
+        const badge = document.getElementById('builderTotalPctBadge');
+        if (badge) {
+          badge.textContent = `Jami: ${total}%`;
+          badge.className = total === 100
+            ? 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700'
+            : 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+        }
+      } else {
+        builderShares[idx].name = value;
+      }
+    }
+
+    function handleCreateApartment() {
+      const addr = (document.getElementById('aptAddrInput').value || '').trim() || 'Toshkent, Chilonzor 9-kvartal, 14-uy';
+      const area = parseInt(document.getElementById('aptAreaInput').value || '74', 10);
+      const rent = parseInt(document.getElementById('aptRentInput').value || '4500000', 10);
+
+      if (builderMode === 'split') {
+        const totalPct = builderShares.reduce((s, item) => s + item.pct, 0);
+        if (totalPct !== 100) {
+          showToast(`Ulushlar yig‘indisi 100% bo‘lishi kerak (hozir ${totalPct}%)`);
+          return;
+        }
+      }
+
+      const code = 'IJR-' + Math.floor(1000 + Math.random() * 9000);
+      state.apartment = {
+        address: addr,
+        rooms: builderRooms,
+        area: isNaN(area) ? 74 : area,
+        monthlyRent: isNaN(rent) ? 4500000 : rent,
+        mode: builderMode,
+        inviteCode: code
+      };
+
+      if (builderMode === 'family') {
+        state.tenants = [
+          { id: 't1', name: 'Jasur Karimov (Oila)', short: 'Oila', initials: 'JK', sharePct: 100, paidThisMonth: false, pendingAmount: 0 }
+        ];
+      } else {
+        state.tenants = builderShares.map((item, idx) => {
+          const nm = (item.name || `Ijarachi ${idx + 1}`).trim();
+          return {
+            id: 't' + (idx + 1),
+            name: nm,
+            short: nm.split(' ')[0],
+            initials: nm.slice(0, 2).toUpperCase(),
+            sharePct: item.pct,
+            paidThisMonth: false,
+            pendingAmount: 0
+          };
+        });
+      }
+
+      state.selectedPaymentTenantId = state.tenants[0].id;
+      state.payments = [];
+      state.hasApartment = true;
+      state.activeTab = 'home';
+      saveState();
+      renderApp();
+      showToast('Xonadon yaratildi! Taklif kodi: ' + code);
+    }
+
+    function renderLandlordSetupScreen() {
+      const roomOpts = ['1 xonali', '2 xonali', '3 xonali', '4+ xonali'];
+      const totalPct = builderShares.reduce((s, item) => s + item.pct, 0);
+
+      return `
+        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg">
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full mb-2">
+            ✓ Ro‘yxatdan o‘tildi • ${state.userName}
+          </span>
+          <h2 class="text-lg font-extrabold">Xonadon qo‘shish</h2>
+          <p class="text-xs text-slate-300 mt-1">Ijara shartlarini kiriting — tizim avtomatik Taklif kodi yaratadi.</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Xonadon manzili</label>
+            <input id="aptAddrInput" type="text" value="Toshkent, Chilonzor 9-kvartal, 14-uy" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="block text-xs font-bold text-slate-700">Xonalar soni va maydon</label>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${roomOpts.map(r => `
+                <button type="button" onclick="setBuilderRooms('${r}')" class="py-2 rounded-xl text-xs font-bold border transition ${builderRooms === r ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                  ${r.replace(' xonali', '')} xona
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-slate-500">Umumiy maydon:</span>
+              <div class="relative flex-1">
+                <input id="aptAreaInput" type="number" value="74" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:border-emerald-500" />
+                <span class="absolute right-3 top-2 text-xs font-bold text-slate-400">m²</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Oylik ijara summasi (so‘m)</label>
+            <input id="aptRentInput" type="number" value="4500000" step="100000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-extrabold text-slate-900 focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Ijara turi</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setBuilderMode('split')" class="p-3 rounded-2xl border-2 text-left transition ${builderMode === 'split' ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'}">
+                <p class="text-xs font-extrabold text-slate-900">Ulushli (Xonadoshlar)</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">2–6 kishi, foizlar bo‘yicha</p>
+              </button>
+              <button type="button" onclick="setBuilderMode('family')" class="p-3 rounded-2xl border-2 text-left transition ${builderMode === 'family' ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'}">
+                <p class="text-xs font-extrabold text-slate-900">Oilaviy (100%)</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">Bitta umumiy to‘lovchi</p>
+              </button>
+            </div>
+          </div>
+
+          ${builderMode === 'split' ? `
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Kishi soni:</span>
+                <span id="builderTotalPctBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${totalPct === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">Jami: ${totalPct}%</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${[2,3,4,5,6].map(c => `
+                  <button type="button" onclick="setBuilderCount(${c})" class="py-1.5 rounded-lg text-xs font-extrabold border ${builderCount === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200'}">
+                    ${c}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="space-y-2">
+                ${builderShares.map((sh, i) => `
+                  <div class="flex items-center gap-2">
+                    <input type="text" value="${sh.name}" onchange="updateBuilderShare(${i}, 'name', this.value)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold" />
+                    <div class="relative w-20">
+                      <input type="number" value="${sh.pct}" oninput="updateBuilderShare(${i}, 'pct', this.value)" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-center" />
+                      <span class="absolute right-2 top-2 text-[11px] font-bold text-slate-400">%</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <button type="button" onclick="handleCreateApartment()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/20 transition">
+            Xonadonni yaratish va Taklif kodi olish →
+          </button>
+        </div>
+      `;
+    }
+
+    function handleJoinByInviteCode() {
+      const code = (document.getElementById('tenantInviteInput').value || '').trim().toUpperCase();
+      if (code.length < 4) {
+        showToast('Uy egasi bergan taklif kodini kiriting');
+        return;
+      }
+      state.apartment.inviteCode = code;
+      state.tenants = JSON.parse(JSON.stringify(DEFAULT_TENANTS));
+      state.tenants[0].name = state.userName;
+      state.tenants[0].short = state.userName.split(' ')[0];
+      state.tenants[0].initials = state.userName.slice(0, 2).toUpperCase();
+      state.hasApartment = true;
+      state.activeTab = 'home';
+      saveState();
+      renderApp();
+      showToast('Xonadonga muvaffaqiyatli ulandingiz!');
+    }
+
+    function renderTenantJoinScreen() {
+      return `
+        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-3">
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+            ✓ Ro‘yxatdan o‘tildi • ${state.userName}
+          </span>
+          <h2 class="text-xl font-extrabold">Xonadonga ulaning</h2>
+          <p class="text-xs text-slate-300 leading-relaxed">Hisobingiz yaratildi. Endi uy egasi sizga yuborgan <strong>Taklif kodini</strong> kiriting:</p>
+
+          <input id="tenantInviteInput" type="text" value="IJR-8492" placeholder="IJR-XXXX" class="w-full px-4 py-3.5 rounded-2xl bg-slate-800 border border-slate-700 text-center text-lg font-extrabold tracking-[0.25em] text-emerald-400 focus:outline-none focus:border-emerald-500" />
+
+          <button type="button" onclick="handleJoinByInviteCode()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+            Xonadonga ulanish ✓
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ASOSIY EKRAN
+    // =========================================================================
+    function renderHomeScreen() {
+      const isLandlord = state.role === 'landlord';
+      const isFamily = state.apartment.mode === 'family';
+      const apt = state.apartment;
+      const myTenant = getPrimaryTenant();
+      const myShareSum = Math.round(apt.monthlyRent * (myTenant.sharePct / 100));
+      const pendingPayments = state.payments.filter(p => p.status === 'pending');
+
+      return `
+        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                ${isFamily ? 'Oilaviy ijara (100%)' : `Ulushli ijara (${state.tenants.length} kishi)`}
+              </span>
+              <h2 class="text-sm font-bold text-white mt-2 leading-snug">${apt.address}</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">${apt.rooms} • ${apt.area} m² • Shartnoma faol</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 flex items-end justify-between">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                ${isLandlord ? 'Oylik umumiy ijara' : 'Sizning oylik ulushingiz'}
+              </p>
+              <p class="text-2xl font-extrabold text-white mt-0.5">
+                ${isLandlord ? formatUZS(apt.monthlyRent) : formatUZS(myShareSum)}
+              </p>
+            </div>
+            <span class="text-[11px] font-bold text-emerald-400 bg-emerald-500/15 px-2.5 py-1 rounded-xl">
+              Har oyning 5-gacha
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="setActiveTab('docs')" class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3 hover:border-emerald-400 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">Hujjatlar</p>
+              <p class="text-[10px] text-slate-500">Shartnoma va aktlar</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="setActiveTab('payments')" class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center gap-3 hover:border-emerald-400 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">${isLandlord ? 'Audit Tarix' : 'Mening tarixim'}</p>
+              <p class="text-[10px] text-slate-500">Shaxsiy bo‘limlar</p>
+            </div>
+          </button>
+        </div>
+
+        ${isLandlord ? `
+          ${pendingPayments.length > 0 ? `
+            <div class="bg-amber-50 border border-amber-200 rounded-3xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-extrabold text-amber-900">Tasdiqlash kutilmoqda (${pendingPayments.length})</p>
+                <span class="text-[10px] font-bold bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-full">Yangi chek</span>
+              </div>
+              ${pendingPayments.map(p => `
+                <div class="bg-white rounded-2xl p-3 border border-amber-100 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-900">${p.tenantName}</p>
+                      <p class="text-[10px] text-slate-500">${p.method} • ${p.date}</p>
+                    </div>
+                    <p class="text-sm font-extrabold text-emerald-700">${formatUZS(p.amount)}</p>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="approvePayment('${p.id}')" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition">
+                      ✓ Tasdiqlash
+                    </button>
+                    <button type="button" onclick="rejectPayment('${p.id}')" class="py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-rose-50 hover:text-rose-600 transition">
+                      Rad etish
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-slate-900">Ijarachilar holati (Joriy oy)</h3>
+              <button type="button" onclick="copyToClipboard('${apt.inviteCode}')" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                Kod: ${apt.inviteCode}
+              </button>
+            </div>
+            <div class="space-y-2">
+              ${state.tenants.map(t => {
+                const shareAmt = Math.round(apt.monthlyRent * (t.sharePct / 100));
+                return `
+                  <div onclick="openTenantPaymentFolder('${t.id}')" class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center justify-between cursor-pointer transition">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 font-extrabold text-xs flex items-center justify-center">${t.initials}</div>
+                      <div>
+                        <p class="text-xs font-bold text-slate-900">${t.name}</p>
+                        <p class="text-[10px] text-slate-500">Ulush: ${t.sharePct}% • ${formatUZS(shareAmt)}</p>
+                      </div>
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${t.paidThisMonth ? 'bg-emerald-100 text-emerald-700' : (t.pendingAmount > 0 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700')}">
+                      ${t.paidThisMonth ? 'To‘landi' : (t.pendingAmount > 0 ? 'Kutilmoqda' : 'To‘lanmagan')}
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : `
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-extrabold text-slate-900">Joriy oy to‘lovi (${myTenant.sharePct}%)</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${myTenant.paidThisMonth ? 'Sizning to‘lovingiz uy egasi tomonidan tasdiqlangan' : 'Chek yuklab uy egasiga tasdiqlashga yuboring'}</p>
+              </div>
+              <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${myTenant.paidThisMonth ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${myTenant.paidThisMonth ? 'Tasdiqlangan' : 'Kutilmoqda'}
+              </span>
+            </div>
+            <button type="button" onclick="openSendPaymentModal()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 transition">
+              + To‘lov yuborish (${formatUZS(myShareSum)})
+            </button>
+          </div>
+
+          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-3xl p-4 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-emerald-950">Shaxsiy moliyaviy maxfiylik</p>
+              <p class="text-[11px] text-emerald-800 mt-0.5 leading-relaxed">
+                Siz faqat o‘z ulushingiz va shaxsiy to‘lov tarixingizni ko‘rasiz. Boshqa xonadoshlarning to‘lov cheklari yopiq saqlanadi.
+              </p>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    // =========================================================================
+    // HUJJATLAR BO‘LIMI
+    // =========================================================================
+    function renderDocsScreen() {
+      const isLandlord = state.role === 'landlord';
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Ikki tomonlama hujjatlar</h2>
+            <p class="text-[11px] text-slate-500">SMS / OneID orqali tasdiqlangan rasmiy kelishuvlar</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          ${state.documents.map(doc => {
+            const bothSigned = doc.landlordSigned && doc.tenantSigned;
+            const mySigned = isLandlord ? doc.landlordSigned : doc.tenantSigned;
+            return `
+              <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">${doc.type}</span>
+                    <h3 class="text-xs font-extrabold text-slate-900 mt-1.5">${doc.title}</h3>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${doc.desc}</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2.5 border-t border-slate-100">
+                  <div class="flex items-center gap-2 text-[10px] font-bold">
+                    <span class="${doc.landlordSigned ? 'text-emerald-600' : 'text-slate-400'}">${doc.landlordSigned ? '✓' : '○'} Uy egasi</span>
+                    <span class="text-slate-300">•</span>
+                    <span class="${doc.tenantSigned ? 'text-emerald-600' : 'text-amber-600'}">${doc.tenantSigned ? '✓' : '○'} Ijarachi</span>
+                  </div>
+
+                  ${bothSigned ? `
+                    <button type="button" onclick="openDocModal('${doc.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold hover:bg-slate-200 transition">
+                      Ko‘rish
+                    </button>
+                  ` : (!mySigned ? `
+                    <button type="button" onclick="signDocument('${doc.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-500 transition">
+                      ✓ Tasdiqlash
+                    </button>
+                  ` : `
+                    <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg">2-tomon kutilmoqda</span>
+                  `)}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function signDocument(docId) {
+      const doc = state.documents.find(d => d.id === docId);
+      if (!doc) return;
+      if (state.role === 'landlord') doc.landlordSigned = true;
+      else doc.tenantSigned = true;
+      saveState();
+      renderApp();
+      showToast('Hujjat muvaffaqiyatli tasdiqlandi!');
+    }
+
+    function openDocModal(docId) {
+      const doc = state.documents.find(d => d.id === docId);
+      if (!doc) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">${doc.type}</span>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900">${doc.title}</h3>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed space-y-2">
+            <p><strong>Manzil:</strong> ${state.apartment.address}</p>
+            <p><strong>Sana:</strong> ${doc.date}</p>
+            <p>${doc.desc}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center text-[11px] font-bold">
+            <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Uy egasi imzolagan</div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Ijarachi imzolagan</div>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-full py-3 rounded-2xl bg-slate-900 text-white text-xs font-extrabold">Yopish</button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // TO‘LOVLAR BO‘LIMI
+    // =========================================================================
+    function selectPaymentFolder(tenantId) {
+      state.selectedPaymentTenantId = tenantId;
+      saveState();
+      renderApp();
+    }
+
+    function openTenantPaymentFolder(tenantId) {
+      state.selectedPaymentTenantId = tenantId;
+      state.activeTab = 'payments';
+      saveState();
+      renderApp();
+    }
+
+    function renderPaymentsScreen() {
+      const isLandlord = state.role === 'landlord';
+      const activeTenant = isLandlord
+        ? (state.tenants.find(t => t.id === state.selectedPaymentTenantId) || state.tenants[0])
+        : getPrimaryTenant();
+
+      const tenantPayments = state.payments.filter(p => p.tenantId === activeTenant.id);
+      const totalApproved = tenantPayments
+        .filter(p => p.status === 'approved')
+        .reduce((sum, p) => sum + p.amount, 0);
+      const monthlyShare = Math.round(state.apartment.monthlyRent * (activeTenant.sharePct / 100));
+
+      return `
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-slate-900">Shaxsiy To‘lov Bo‘limlari</h2>
+          <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">1 USD ≈ 12 850 UZS</span>
+        </div>
+
+        ${isLandlord ? `
+          <div class="grid grid-cols-3 gap-2">
+            ${state.tenants.map(t => {
+              const isSelected = t.id === activeTenant.id;
+              const cnt = state.payments.filter(p => p.tenantId === t.id && p.status === 'approved').length;
+              return `
+                <button type="button" onclick="selectPaymentFolder('${t.id}')" class="p-2.5 rounded-2xl border text-left transition ${isSelected ? 'bg-slate-900 text-white border-slate-900 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-400'}">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-slate-100 text-slate-700'}">${t.sharePct}%</span>
+                    <span class="text-[9px] font-semibold ${isSelected ? 'text-slate-300' : 'text-slate-400'}">${cnt} ta</span>
+                  </div>
+                  <p class="text-xs font-extrabold truncate">${t.short}</p>
+                  <p class="text-[9px] font-bold mt-0.5 ${t.paidThisMonth ? 'text-emerald-400' : (isSelected ? 'text-rose-300' : 'text-rose-500')}">
+                    ${t.paidThisMonth ? 'To‘langan' : 'To‘lanmagan'}
+                  </p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        <div class="bg-slate-900 text-white rounded-3xl p-4 shadow-md space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">
+                ${activeTenant.initials}
+              </div>
+              <div>
+                <p class="text-sm font-extrabold">${activeTenant.name}</p>
+                <p class="text-[10px] text-slate-400">Xonadosh • Ulush: ${activeTenant.sharePct}%</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${activeTenant.paidThisMonth ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+              ${activeTenant.paidThisMonth ? 'To‘langan' : 'To‘lov kutilmoqda'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
+            <div class="bg-slate-800/70 rounded-2xl p-2.5">
+              <p class="text-[10px] text-slate-400">Oylik ijara ulushi</p>
+              <p class="text-xs font-extrabold text-white mt-0.5">${formatUZS(monthlyShare)}</p>
+            </div>
+            <div class="bg-slate-800/70 rounded-2xl p-2.5">
+              <p class="text-[10px] text-slate-400">Bo‘limdagi jami to‘lovlar</p>
+              <p class="text-xs font-extrabold text-emerald-400 mt-0.5">${formatUZS(totalApproved)}</p>
+            </div>
+          </div>
+
+          ${!isLandlord ? `
+            <button type="button" onclick="openSendPaymentModal()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
+              + Yangi to‘lov yuborish
+            </button>
+          ` : ''}
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900">${activeTenant.short} — Shaxsiy To‘lov Tarixi</h3>
+              <p class="text-[10px] text-slate-500">Faqat shu shaxsga tegishli o‘zgarmas yozuvlar</p>
+            </div>
+            <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-1 rounded-lg">🔒 Shaxsiy</span>
+          </div>
+
+          ${tenantPayments.length === 0 ? `
+            <div class="p-5 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center">
+              <p class="text-xs font-bold text-slate-600">${activeTenant.short} bo‘limida hali tasdiqlangan to‘lov yo‘q</p>
+              <p class="text-[10px] text-slate-400 mt-1">To‘lov yuborilib tasdiqlangach, shu bo‘limda avtomatik saqlanadi.</p>
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${tenantPayments.map(p => `
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-extrabold text-slate-900">${formatUZS(p.amount)}</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">${p.method} • ${p.date}</p>
+                    <p class="text-[9px] font-mono text-slate-400 mt-0.5">Chek ID: ${p.receiptCode}</p>
+                  </div>
+                  <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${p.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                    ${p.status === 'approved' ? '✓ Tasdiqlangan' : '⏳ Kutilmoqda'}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openSendPaymentModal() {
+      const t = getPrimaryTenant();
+      const shareAmt = Math.round(state.apartment.monthlyRent * (t.sharePct / 100));
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">To‘lov yuborish</h3>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">To‘lov summasi (so‘m)</label>
+              <input id="payAmtInput" type="number" value="${shareAmt}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-extrabold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">To‘lov usuli</label>
+              <select id="payMethodInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+                <option value="Payme / Karta">Payme / Karta o‘tkazma</option>
+                <option value="Click / Karta">Click / Karta o‘tkazma</option>
+                <option value="Naqd (Tilxat bilan)">Naqd (Ikki tomonlama tilxat)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" onclick="submitTenantPayment()" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold">
+            Tasdiqlashga yuborish →
+          </button>
+        </div>
+      `);
+    }
+
+    function submitTenantPayment() {
+      const amt = parseInt(document.getElementById('payAmtInput').value || '0', 10);
+      const method = document.getElementById('payMethodInput').value;
+      if (amt <= 0) {
+        showToast('To‘g‘ri summa kiriting');
+        return;
+      }
+      const t = getPrimaryTenant();
+      state.payments.unshift({
+        id: 'pay-' + Date.now(),
+        tenantId: t.id,
+        tenantName: t.name,
+        amount: amt,
+        method: method,
+        date: '29.11.2026 • 14:05',
+        status: 'pending',
+        receiptCode: 'CHK-' + Math.floor(10000 + Math.random() * 90000)
+      });
+      t.pendingAmount = amt;
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('To‘lov uy egasiga tasdiqlash uchun yuborildi!');
+    }
+
+    function approvePayment(payId) {
+      const p = state.payments.find(x => x.id === payId);
+      if (!p) return;
+      p.status = 'approved';
+      const t = state.tenants.find(x => x.id === p.tenantId);
+      if (t) {
+        t.paidThisMonth = true;
+        t.pendingAmount = 0;
+      }
+      saveState();
+      renderApp();
+      showToast('To‘lov tasdiqlandi va tarixga yozildi!');
+    }
+
+    function rejectPayment(payId) {
+      const idx = state.payments.findIndex(x => x.id === payId);
+      if (idx === -1) return;
+      const p = state.payments[idx];
+      const t = state.tenants.find(x => x.id === p.tenantId);
+      if (t) t.pendingAmount = 0;
+      state.payments.splice(idx, 1);
+      saveState();
+      renderApp();
+      showToast('To‘lov so‘rovi rad etildi');
+    }
+
+    // =========================================================================
+    // KOMMUNAL BO‘LIMI
+    // =========================================================================
+    function renderUtilitiesScreen() {
+      const totalSpent = state.utilities.reduce((sum, u) => sum + ((u.currentVal - u.startVal) * u.tariff), 0);
+
+      return `
+        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+              Real-Time • Oy boshidan beri
+            </span>
+            <span class="text-[10px] font-semibold text-slate-400">UZS tarif</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Jami avtomatik hisoblangan sarf</p>
+          <div class="flex items-end justify-between mt-1">
+            <p class="text-2xl font-extrabold text-white">${formatUZS(totalSpent)}</p>
+            <button type="button" onclick="openMeterModal()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
+              + Ko‘rsatkich
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          ${state.utilities.map(u => {
+            const diff = Math.max(0, u.currentVal - u.startVal);
+            const cost = diff * u.tariff;
+            return `
+              <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs space-y-3">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">${u.name}</h3>
+                    <p class="text-[10px] text-slate-500">${u.provider}</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-sm font-extrabold text-emerald-700">${formatUZS(cost)}</p>
+                    <p class="text-[10px] text-slate-400">Jami sarf</p>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5 text-[11px]">
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Oy boshi → Hozirgi:</span>
+                    <span class="font-bold text-slate-800">${u.startVal} → ${u.currentVal} ${u.unit}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Oy boshidan sarf:</span>
+                    <span class="font-extrabold text-slate-900">${diff} ${u.unit} × ${u.tariff} = ${formatUZS(cost)}</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                  <div>
+                    <p class="text-[10px] text-slate-400">Hisobdagi qoldiq (H/R: ${u.account})</p>
+                    <p class="text-xs font-extrabold ${u.balance > 25000 ? 'text-emerald-600' : 'text-amber-600'}">${formatUZS(u.balance)}</p>
+                  </div>
+                  <button type="button" onclick="topUpUtility('${u.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">
+                    + To‘ldirish
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openMeterModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">Hisoblagich ko‘rsatkichi</h3>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Xizmat turi</label>
+              <select id="meterTypeSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+                ${state.utilities.map(u => `<option value="${u.id}">${u.name} (Hozir: ${u.currentVal} ${u.unit})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Yangi ko‘rsatkich raqami</label>
+              <input id="meterNewValInput" type="number" placeholder="Masalan: 14620" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-extrabold" />
+            </div>
+          </div>
+          <button type="button" onclick="saveMeterReading()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold">Saqlash ✓</button>
+        </div>
+      `);
+    }
+
+    function saveMeterReading() {
+      const id = document.getElementById('meterTypeSelect').value;
+      const val = parseInt(document.getElementById('meterNewValInput').value || '0', 10);
+      const u = state.utilities.find(x => x.id === id);
+      if (!u || val < u.currentVal) {
+        showToast('Yangi ko‘rsatkich avvalgisidan katta bo‘lishi kerak');
+        return;
+      }
+      u.currentVal = val;
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Hisoblagich ko‘rsatkichi yangilandi!');
+    }
+
+    function topUpUtility(id) {
+      const u = state.utilities.find(x => x.id === id);
+      if (!u) return;
+      u.balance += 50000;
+      saveState();
+      renderApp();
+      showToast(`${u.name} hisobi +50 000 so‘mga to‘ldirildi`);
+    }
+
+    // =========================================================================
+    // PROFIL BO‘LIMI
+    // =========================================================================
+    function renderProfileScreen() {
+      const isLandlord = state.role === 'landlord';
+      const initials = (state.userName || 'SI').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+      return `
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-slate-900 text-emerald-400 font-extrabold text-sm flex items-center justify-center shrink-0">
+            ${initials}
+          </div>
+          <div>
+            <span class="inline-block text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md mb-1">OneID Tasdiqlangan</span>
+            <h3 class="text-sm font-extrabold text-slate-900">${state.userName}</h3>
+            <p class="text-[11px] text-slate-500">${isLandlord ? 'Mulkdor (Uy egasi)' : 'Ijarachi'} • ${state.userPhone}</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-2.5">
+          <h4 class="text-xs font-extrabold text-slate-900">Xonadosh qo‘shish (Taklif kodi)</h4>
+          <p class="text-[11px] text-slate-500">Yangi ijarachi ilovaga kirib ushbu kodni kiritsa, xonadonga avtomatik ulanadi.</p>
+          <div class="flex items-center gap-2">
+            <div class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 text-center font-mono font-extrabold text-sm tracking-[0.2em] text-slate-900">
+              ${state.apartment.inviteCode}
+            </div>
+            <button type="button" onclick="copyToClipboard('${state.apartment.inviteCode}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition">
+              Nusxalash
+            </button>
+          </div>
+        </div>
+
+        ${isLandlord ? `
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 flex items-center justify-between">
+            <div>
+              <h4 class="text-xs font-extrabold text-slate-900">Ishonchnoma / Vakillik</h4>
+              <p class="text-[10px] text-slate-500 mt-0.5">Uy egasi nomidan to‘lovlarni tasdiqlash huquqi</p>
+            </div>
+            <button type="button" onclick="togglePoa()" class="w-11 h-6 rounded-full transition p-0.5 ${state.poaEnabled ? 'bg-emerald-500' : 'bg-slate-300'}">
+              <div class="w-5 h-5 rounded-full bg-white shadow transform transition ${state.poaEnabled ? 'translate-x-5' : 'translate-x-0'}"></div>
+            </button>
+          </div>
+        ` : ''}
+
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-xs font-extrabold text-slate-900">Nosozliklar va murojaatlar</h4>
+              <p class="text-[10px] text-slate-500">Santexnika, elektr yoki jihozlar bo‘yicha</p>
+            </div>
+            <button type="button" onclick="openIssueModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[10px] font-bold">
+              + Xabar berish
+            </button>
+          </div>
+          <div class="space-y-2">
+            ${state.issues.map(iss => `
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-bold text-slate-800">${iss.title}</p>
+                  <p class="text-[10px] text-slate-400 mt-0.5">${iss.date}</p>
+                </div>
+                <span class="text-[9px] font-bold px-2 py-1 rounded-lg bg-amber-100 text-amber-800 shrink-0">${iss.status}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 flex items-center justify-between">
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-900">Ilova xotirasi</h4>
+            <p class="text-[10px] text-slate-500">Barcha demo ma’lumotlarni yangilash</p>
+          </div>
+          <button type="button" onclick="resetDemoState()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-[11px] font-bold border border-rose-200">
+            Tozalash
+          </button>
+        </div>
+      `;
+    }
+
+    function togglePoa() {
+      state.poaEnabled = !state.poaEnabled;
+      saveState();
+      renderApp();
+      showToast(state.poaEnabled ? 'Vakillik rejimi yoqildi' : 'Vakillik rejimi o‘chirildi');
+    }
+
+    function openIssueModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">Nosozlik haqida xabar</h3>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+          </div>
+          <textarea id="issueTextInput" rows="3" placeholder="Muammoni qisqacha yozing (masalan: oshxona krani tomchilayapti)..." class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-emerald-500"></textarea>
+          <button type="button" onclick="submitIssue()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold">Yuborish ✓</button>
+        </div>
+      `);
+    }
+
+    function submitIssue() {
+      const txt = (document.getElementById('issueTextInput').value || '').trim();
+      if (!txt) {
+        showToast('Murojaat matnini yozing');
+        return;
+      }
+      state.issues.unshift({
+        id: 'iss-' + Date.now(),
+        title: txt,
+        date: '29.11.2026 • 14:05',
+        status: 'Yangi'
+      });
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Murojaat saqlandi!');
+    }
+
+    function resetDemoState() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = createDefaultState();
+      openAuthScreen();
+      renderApp();
+      showToast('Demo ma’lumotlar tozalandi');
+    }
+
+    // =========================================================================
+    // MODAL VA ISHGA TUSHIRISH
+    // =========================================================================
+    function openModal(html) {
+      const ov = document.getElementById('modalOverlay');
+      const box = document.getElementById('modalBox');
+      if (box) box.innerHTML = html;
+      if (ov) ov.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const ov = document.getElementById('modalOverlay');
+      if (ov) ov.classList.add('hidden');
+    }
+
+    function copyFullPageHtml() {
+      const fullCode = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const ta = document.createElement('textarea');
+      ta.value = fullCode;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const btn = document.getElementById('copyFullHtmlBtn');
+      if (btn) btn.textContent = '✓ Nusxalandi!';
+      showToast('Butun HTML kod xotiraga nusxalandi! Endi GitHub’ga Ctrl+V qiling.');
+    }
+
+    window.onload = function () {
+      syncHeaderControls();
+      if (!state.isAuthenticated) {
+        openAuthScreen();
+      }
+      renderApp();
+    };
+  </script>
+
+</body></html>
